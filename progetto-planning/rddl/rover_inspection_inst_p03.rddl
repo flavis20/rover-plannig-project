@@ -1,0 +1,118 @@
+////////////////////////////////////////////////////////////////////
+// Hard multi-rover instance: same map and samples as PDDL p03
+// shadow zone = {w4, w5, w8, w9, w10, w11}
+// max-nondef-actions = 2 (concurrent actions for r1 and r2)
+////////////////////////////////////////////////////////////////////
+
+non-fluents nf_rover_p03 {
+
+    domain = rover_inspection_mdp;
+
+    objects {
+        rover    : { r1, r2 };
+        waypoint : { base, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11 };
+        sample   : { s1, s2, s3, s4, s5, s6, s7, s8, s9 };
+    };
+
+    non-fluents {
+        // NW sector
+        CONNECTED(base, w1) = true;  CONNECTED(w1, base) = true;
+        CONNECTED(base, w2) = true;  CONNECTED(w2, base) = true;
+        CONNECTED(w1, w3)   = true;  CONNECTED(w3, w1)   = true;
+        CONNECTED(w2, w3)   = true;  CONNECTED(w3, w2)   = true;
+        CONNECTED(w1, w4)   = true;  CONNECTED(w4, w1)   = true;
+        CONNECTED(w3, w4)   = true;  CONNECTED(w4, w3)   = true;
+        CONNECTED(w4, w5)   = true;  CONNECTED(w5, w4)   = true;
+
+        // SE sector
+        CONNECTED(base, w6) = true;  CONNECTED(w6, base) = true;
+        CONNECTED(w2, w6)   = true;  CONNECTED(w6, w2)   = true;
+        CONNECTED(w6, w7)   = true;  CONNECTED(w7, w6)   = true;
+        CONNECTED(w6, w8)   = true;  CONNECTED(w8, w6)   = true;
+        CONNECTED(w7, w8)   = true;  CONNECTED(w8, w7)   = true;
+        CONNECTED(w7, w9)   = true;  CONNECTED(w9, w7)   = true;
+        CONNECTED(w8, w10)  = true;  CONNECTED(w10, w8)  = true;
+        CONNECTED(w9, w10)  = true;  CONNECTED(w10, w9)  = true;
+        CONNECTED(w9, w11)  = true;  CONNECTED(w11, w9)  = true;
+        CONNECTED(w10, w11) = true;  CONNECTED(w11, w10) = true;
+
+        // Bridge
+        CONNECTED(w3, w7)   = true;  CONNECTED(w7, w3)   = true;
+
+        MOVE_COST(base, w1) = 2.0;   MOVE_COST(w1, base) = 2.0;
+        MOVE_COST(base, w2) = 3.0;   MOVE_COST(w2, base) = 3.0;
+        MOVE_COST(w1, w3)   = 3.0;   MOVE_COST(w3, w1)   = 3.0;
+        MOVE_COST(w2, w3)   = 2.0;   MOVE_COST(w3, w2)   = 2.0;
+        MOVE_COST(w1, w4)   = 6.0;   MOVE_COST(w4, w1)   = 6.0;
+        MOVE_COST(w3, w4)   = 3.0;   MOVE_COST(w4, w3)   = 3.0;
+        MOVE_COST(w4, w5)   = 2.0;   MOVE_COST(w5, w4)   = 2.0;
+        MOVE_COST(base, w6) = 3.0;   MOVE_COST(w6, base) = 3.0;
+        MOVE_COST(w2, w6)   = 3.0;   MOVE_COST(w6, w2)   = 3.0;
+        MOVE_COST(w6, w7)   = 3.0;   MOVE_COST(w7, w6)   = 3.0;
+        MOVE_COST(w6, w8)   = 4.0;   MOVE_COST(w8, w6)   = 4.0;
+        MOVE_COST(w7, w8)   = 2.0;   MOVE_COST(w8, w7)   = 2.0;
+        MOVE_COST(w7, w9)   = 3.0;   MOVE_COST(w9, w7)   = 3.0;
+        MOVE_COST(w8, w10)  = 3.0;   MOVE_COST(w10, w8)  = 3.0;
+        MOVE_COST(w9, w10)  = 2.0;   MOVE_COST(w10, w9)  = 2.0;
+        MOVE_COST(w9, w11)  = 3.0;   MOVE_COST(w11, w9)  = 3.0;
+        MOVE_COST(w10, w11) = 2.0;   MOVE_COST(w11, w10) = 2.0;
+        MOVE_COST(w3, w7)   = 5.0;   MOVE_COST(w7, w3)   = 5.0;
+
+        SLIP_PROB(w1, w4)   = 0.30;  SLIP_PROB(w4, w1)   = 0.30;
+        SLIP_PROB(w3, w4)   = 0.10;  SLIP_PROB(w4, w3)   = 0.10;
+        SLIP_PROB(w4, w5)   = 0.20;  SLIP_PROB(w5, w4)   = 0.20;
+        SLIP_PROB(w6, w7)   = 0.10;  SLIP_PROB(w7, w6)   = 0.10;
+        SLIP_PROB(w6, w8)   = 0.25;  SLIP_PROB(w8, w6)   = 0.25;
+        SLIP_PROB(w7, w8)   = 0.10;  SLIP_PROB(w8, w7)   = 0.10;
+        SLIP_PROB(w7, w9)   = 0.15;  SLIP_PROB(w9, w7)   = 0.15;
+        SLIP_PROB(w8, w10)  = 0.20;  SLIP_PROB(w10, w8)  = 0.20;
+        SLIP_PROB(w9, w10)  = 0.10;  SLIP_PROB(w10, w9)  = 0.10;
+        SLIP_PROB(w9, w11)  = 0.25;  SLIP_PROB(w11, w9)  = 0.25;
+        SLIP_PROB(w10, w11) = 0.15;  SLIP_PROB(w11, w10) = 0.15;
+        SLIP_PROB(w3, w7)   = 0.25;  SLIP_PROB(w7, w3)   = 0.25;
+
+        IS_BASE(base) = true;
+
+        RADIO_COVERAGE(base) = true;  TX_SUCCESS_PROB(base) = 0.95;
+        RADIO_COVERAGE(w1)   = true;  TX_SUCCESS_PROB(w1)   = 0.90;
+        RADIO_COVERAGE(w2)   = true;  TX_SUCCESS_PROB(w2)   = 0.90;
+        RADIO_COVERAGE(w3)   = true;  TX_SUCCESS_PROB(w3)   = 0.65;
+        RADIO_COVERAGE(w6)   = true;  TX_SUCCESS_PROB(w6)   = 0.90;
+        RADIO_COVERAGE(w7)   = true;  TX_SUCCESS_PROB(w7)   = 0.60;
+
+        IS_ROCK(s1)   = true;
+        IS_ROCK(s2)   = true;
+        IS_ROCK(s3)   = true;
+        IS_ROCK(s4)   = true;
+        IS_LIQUID(s5) = true;
+        IS_LIQUID(s6) = true;
+        IS_LIQUID(s7) = true;
+        IS_LIQUID(s8) = true;
+        IS_ROCK(s9)   = true;
+    };
+}
+
+instance rover_inst_p03 {
+
+    domain = rover_inspection_mdp;
+    non-fluents = nf_rover_p03;
+
+    init-state {
+        at(r1, base)       = true;
+        at(r2, base)       = true;
+        sample_at(s1, w1)  = true;
+        sample_at(s2, w5)  = true;
+        sample_at(s3, w8)  = true;
+        sample_at(s4, w11) = true;
+        sample_at(s5, w4)  = true;
+        sample_at(s6, w6)  = true;
+        sample_at(s7, w9)  = true;
+        sample_at(s8, w10) = true;
+        sample_at(s9, w2)  = true;
+        analyzed(s9)       = true;    // already examined in a past mission
+    };
+
+    max-nondef-actions = 2;
+    horizon  = 65;
+    discount = 1.0;
+}

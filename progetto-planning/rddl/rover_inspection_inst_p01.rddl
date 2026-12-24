@@ -1,0 +1,71 @@
+////////////////////////////////////////////////////////////////////
+// Test instance: same map and samples as PDDL p01
+// edges (energy): base-w1 2, base-w3 3, w1-w2 4, w3-w2 2, w2-w4 3, w4-w5 2, w1-w4 6 (steep slope)
+// shadow zone = {w4, w5}
+////////////////////////////////////////////////////////////////////
+
+non-fluents nf_rover_p01 {
+
+    domain = rover_inspection_mdp;
+
+    objects {
+        rover    : { r1 };
+        waypoint : { base, w1, w2, w3, w4, w5 };
+        sample   : { s1, s2, s3, s4, s5 };
+    };
+
+    non-fluents {
+        CONNECTED(base, w1) = true;  CONNECTED(w1, base) = true;
+        CONNECTED(base, w3) = true;  CONNECTED(w3, base) = true;
+        CONNECTED(w1, w2)   = true;  CONNECTED(w2, w1)   = true;
+        CONNECTED(w3, w2)   = true;  CONNECTED(w2, w3)   = true;
+        CONNECTED(w2, w4)   = true;  CONNECTED(w4, w2)   = true;
+        CONNECTED(w4, w5)   = true;  CONNECTED(w5, w4)   = true;
+        CONNECTED(w1, w4)   = true;  CONNECTED(w4, w1)   = true;
+
+        MOVE_COST(base, w1) = 2.0;   MOVE_COST(w1, base) = 2.0;
+        MOVE_COST(base, w3) = 3.0;   MOVE_COST(w3, base) = 3.0;
+        MOVE_COST(w1, w2)   = 4.0;   MOVE_COST(w2, w1)   = 4.0;
+        MOVE_COST(w3, w2)   = 2.0;   MOVE_COST(w2, w3)   = 2.0;
+        MOVE_COST(w2, w4)   = 3.0;   MOVE_COST(w4, w2)   = 3.0;
+        MOVE_COST(w4, w5)   = 2.0;   MOVE_COST(w5, w4)   = 2.0;
+        MOVE_COST(w1, w4)   = 6.0;   MOVE_COST(w4, w1)   = 6.0;
+
+        SLIP_PROB(w1, w4)   = 0.30;  SLIP_PROB(w4, w1)   = 0.30;
+        SLIP_PROB(w2, w4)   = 0.10;  SLIP_PROB(w4, w2)   = 0.10;
+        SLIP_PROB(w4, w5)   = 0.20;  SLIP_PROB(w5, w4)   = 0.20;
+
+        IS_BASE(base) = true;
+
+        RADIO_COVERAGE(base) = true;  TX_SUCCESS_PROB(base) = 0.95;
+        RADIO_COVERAGE(w1)   = true;  TX_SUCCESS_PROB(w1)   = 0.90;
+        RADIO_COVERAGE(w2)   = true;  TX_SUCCESS_PROB(w2)   = 0.60;
+        RADIO_COVERAGE(w3)   = true;  TX_SUCCESS_PROB(w3)   = 0.90;
+
+        IS_ROCK(s1)   = true;
+        IS_LIQUID(s2) = true;
+        IS_ROCK(s3)   = true;
+        IS_ROCK(s4)   = true;
+        IS_LIQUID(s5) = true;
+    };
+}
+
+instance rover_inst_p01 {
+
+    domain = rover_inspection_mdp;
+    non-fluents = nf_rover_p01;
+
+    init-state {
+        at(r1, base)      = true;
+        sample_at(s1, w1) = true;
+        sample_at(s2, w5) = true;
+        sample_at(s3, w4) = true;
+        sample_at(s4, w2) = true;
+        analyzed(s4)      = true;     // already examined in a past mission
+        sample_at(s5, w3) = true;
+    };
+
+    max-nondef-actions = 1;
+    horizon  = 45;
+    discount = 1.0;
+}

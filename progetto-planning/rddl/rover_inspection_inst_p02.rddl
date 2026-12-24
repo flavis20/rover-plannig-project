@@ -1,0 +1,100 @@
+////////////////////////////////////////////////////////////////////
+// Medium instance: same map and samples as PDDL p02
+// shadow zone = {w4, w5, w7, w8, w9}
+// edges (energy, slip):
+//   base-w1 (2, 0.00), base-w2 (3, 0.00), w1-w3 (3, 0.00), w2-w3 (2, 0.00),
+//   w1-w4 (5, 0.30), w3-w4 (3, 0.10), w4-w5 (2, 0.20), w2-w6 (3, 0.00),
+//   w3-w6 (4, 0.10), w4-w6 (6, 0.35), w6-w7 (3, 0.15), w7-w8 (2, 0.20),
+//   w6-w9 (4, 0.25), w8-w9 (2, 0.10)
+////////////////////////////////////////////////////////////////////
+
+non-fluents nf_rover_p02 {
+
+    domain = rover_inspection_mdp;
+
+    objects {
+        rover    : { r1 };
+        waypoint : { base, w1, w2, w3, w4, w5, w6, w7, w8, w9 };
+        sample   : { s1, s2, s3, s4, s5, s6, s7 };
+    };
+
+    non-fluents {
+        CONNECTED(base, w1) = true;  CONNECTED(w1, base) = true;
+        CONNECTED(base, w2) = true;  CONNECTED(w2, base) = true;
+        CONNECTED(w1, w3)   = true;  CONNECTED(w3, w1)   = true;
+        CONNECTED(w2, w3)   = true;  CONNECTED(w3, w2)   = true;
+        CONNECTED(w1, w4)   = true;  CONNECTED(w4, w1)   = true;
+        CONNECTED(w3, w4)   = true;  CONNECTED(w4, w3)   = true;
+        CONNECTED(w4, w5)   = true;  CONNECTED(w5, w4)   = true;
+        CONNECTED(w2, w6)   = true;  CONNECTED(w6, w2)   = true;
+        CONNECTED(w3, w6)   = true;  CONNECTED(w6, w3)   = true;
+        CONNECTED(w4, w6)   = true;  CONNECTED(w6, w4)   = true;
+        CONNECTED(w6, w7)   = true;  CONNECTED(w7, w6)   = true;
+        CONNECTED(w7, w8)   = true;  CONNECTED(w8, w7)   = true;
+        CONNECTED(w6, w9)   = true;  CONNECTED(w9, w6)   = true;
+        CONNECTED(w8, w9)   = true;  CONNECTED(w9, w8)   = true;
+
+        MOVE_COST(base, w1) = 2.0;   MOVE_COST(w1, base) = 2.0;
+        MOVE_COST(base, w2) = 3.0;   MOVE_COST(w2, base) = 3.0;
+        MOVE_COST(w1, w3)   = 3.0;   MOVE_COST(w3, w1)   = 3.0;
+        MOVE_COST(w2, w3)   = 2.0;   MOVE_COST(w3, w2)   = 2.0;
+        MOVE_COST(w1, w4)   = 5.0;   MOVE_COST(w4, w1)   = 5.0;
+        MOVE_COST(w3, w4)   = 3.0;   MOVE_COST(w4, w3)   = 3.0;
+        MOVE_COST(w4, w5)   = 2.0;   MOVE_COST(w5, w4)   = 2.0;
+        MOVE_COST(w2, w6)   = 3.0;   MOVE_COST(w6, w2)   = 3.0;
+        MOVE_COST(w3, w6)   = 4.0;   MOVE_COST(w6, w3)   = 4.0;
+        MOVE_COST(w4, w6)   = 6.0;   MOVE_COST(w6, w4)   = 6.0;
+        MOVE_COST(w6, w7)   = 3.0;   MOVE_COST(w7, w6)   = 3.0;
+        MOVE_COST(w7, w8)   = 2.0;   MOVE_COST(w8, w7)   = 2.0;
+        MOVE_COST(w6, w9)   = 4.0;   MOVE_COST(w9, w6)   = 4.0;
+        MOVE_COST(w8, w9)   = 2.0;   MOVE_COST(w9, w8)   = 2.0;
+
+        SLIP_PROB(w1, w4)   = 0.30;  SLIP_PROB(w4, w1)   = 0.30;
+        SLIP_PROB(w3, w4)   = 0.10;  SLIP_PROB(w4, w3)   = 0.10;
+        SLIP_PROB(w4, w5)   = 0.20;  SLIP_PROB(w5, w4)   = 0.20;
+        SLIP_PROB(w3, w6)   = 0.10;  SLIP_PROB(w6, w3)   = 0.10;
+        SLIP_PROB(w4, w6)   = 0.35;  SLIP_PROB(w6, w4)   = 0.35;
+        SLIP_PROB(w6, w7)   = 0.15;  SLIP_PROB(w7, w6)   = 0.15;
+        SLIP_PROB(w7, w8)   = 0.20;  SLIP_PROB(w8, w7)   = 0.20;
+        SLIP_PROB(w6, w9)   = 0.25;  SLIP_PROB(w9, w6)   = 0.25;
+        SLIP_PROB(w8, w9)   = 0.10;  SLIP_PROB(w9, w8)   = 0.10;
+
+        IS_BASE(base) = true;
+
+        RADIO_COVERAGE(base) = true;  TX_SUCCESS_PROB(base) = 0.95;
+        RADIO_COVERAGE(w1)   = true;  TX_SUCCESS_PROB(w1)   = 0.90;
+        RADIO_COVERAGE(w2)   = true;  TX_SUCCESS_PROB(w2)   = 0.90;
+        RADIO_COVERAGE(w3)   = true;  TX_SUCCESS_PROB(w3)   = 0.65;
+        RADIO_COVERAGE(w6)   = true;  TX_SUCCESS_PROB(w6)   = 0.55;
+
+        IS_ROCK(s1)   = true;
+        IS_ROCK(s2)   = true;
+        IS_ROCK(s3)   = true;
+        IS_LIQUID(s4) = true;
+        IS_LIQUID(s5) = true;
+        IS_LIQUID(s6) = true;
+        IS_ROCK(s7)   = true;
+    };
+}
+
+instance rover_inst_p02 {
+
+    domain = rover_inspection_mdp;
+    non-fluents = nf_rover_p02;
+
+    init-state {
+        at(r1, base)      = true;
+        sample_at(s1, w1) = true;
+        sample_at(s2, w5) = true;
+        sample_at(s3, w8) = true;
+        sample_at(s4, w4) = true;
+        sample_at(s5, w7) = true;
+        sample_at(s6, w9) = true;
+        sample_at(s7, w2) = true;
+        analyzed(s7)      = true;     // already examined in a past mission
+    };
+
+    max-nondef-actions = 1;
+    horizon  = 80;
+    discount = 1.0;
+}
