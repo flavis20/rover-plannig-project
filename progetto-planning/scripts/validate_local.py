@@ -17,7 +17,7 @@ import sys
 from collections import deque
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\Utente\Desktop\progetto-planning")
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def strip_pddl_comments(text: str) -> str:
@@ -626,11 +626,18 @@ def main() -> None:
         print(f"  [OK] {pid} Numeric   witness valid: cost={nc}, length={nl}")
 
     print("\n=== 4. Validating Google Colab notebook ===")
-    import nbformat
+    import ast
+    import json
     nb_path = ROOT / "notebooks" / "rover_planning_experiments.ipynb"
-    nb = nbformat.read(nb_path, as_version=4)
-    nbformat.validate(nb)
-    print(f"  [OK] {nb_path.relative_to(ROOT)} valid nbformat v4 ({len(nb.cells)} cells)")
+    nb_json = json.loads(nb_path.read_text(encoding="utf-8"))
+    assert nb_json.get("nbformat") == 4 and isinstance(nb_json.get("cells"), list), "Invalid ipynb JSON structure"
+    code_cells = 0
+    for idx, cell in enumerate(nb_json["cells"]):
+        if cell.get("cell_type") == "code":
+            src = "".join(cell.get("source", []))
+            ast.parse(src, filename=f"{nb_path.name}#cell_{idx}")
+            code_cells += 1
+    print(f"  [OK] {nb_path.relative_to(ROOT)} valid JSON & Python AST ({len(nb_json['cells'])} cells, {code_cells} code cells)")
 
     print("\nALL LOCAL CHECKS PASSED!")
 

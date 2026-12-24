@@ -104,5 +104,5 @@ In **`p03_numeric.pddl`** i due rover sono **eterogenei**:
 Per verificare in locale sintassi, coerenza cross-formalismo, connettività, piani testimone (`p01`, `p02`, `p03`) e validità del notebook:
 
 ```powershell
-python "C:\Users\Utente\Desktop\progetto-planning\scripts\validate_local.py"
+python scripts/validate_local.py
 ```

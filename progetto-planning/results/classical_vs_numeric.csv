@@ -1,0 +1,4 @@
+problem,classical_best_cfg,classical_energy,classical_len,numeric_best_cfg,numeric_energy,numeric_len,numeric_recharges
+p01,astar_hmax,64.0,23.0,opt-hmax,61.0,27.0,5.0
+p02,astar_blind,105.0,37.0,sat-hmrp,141.0,55.0,6.0
+p03,gbfs_ff,170.0,57.0,sat-hadd,219.0,88.0,11.0

@@ -81,13 +81,13 @@ domain rover_inspection_mdp {
 
     cpfs {
 
-        slipped(?r) = Bernoulli( sum_{?f : waypoint, ?t : waypoint} [ if (move(?r, ?f, ?t)) then SLIP_PROB(?f, ?t) else 0.0 ] );
+        slipped(?r) = Bernoulli( (sum_{?f : waypoint, ?t : waypoint} [ if (move(?r, ?f, ?t)) then SLIP_PROB(?f, ?t) else 0.0 ]) );
 
-        tx_ok(?r) = Bernoulli( sum_{?w : waypoint} [ if (at(?r, ?w)) then TX_SUCCESS_PROB(?w) else 0.0 ] );
+        tx_ok(?r) = Bernoulli( (sum_{?w : waypoint} [ if (at(?r, ?w)) then TX_SUCCESS_PROB(?w) else 0.0 ]) );
 
         at'(?r, ?w) =
-            if (~slipped(?r) ^ exists_{?f : waypoint} [ move(?r, ?f, ?w) ]) then true
-            else if (~slipped(?r) ^ exists_{?t : waypoint} [ move(?r, ?w, ?t) ]) then false
+            if (~slipped(?r) ^ (exists_{?f : waypoint} [ move(?r, ?f, ?w) ])) then true
+            else if (~slipped(?r) ^ (exists_{?t : waypoint} [ move(?r, ?w, ?t) ])) then false
             else at(?r, ?w);
 
         sample_at'(?s, ?w) =
@@ -110,7 +110,7 @@ domain rover_inspection_mdp {
             else carrying_rock(?r, ?s);
 
         analyzed'(?s) =
-            analyzed(?s) | exists_{?r : rover} [ deliver_rock(?r, ?s) | analyze_liquid(?r, ?s) ];
+            analyzed(?s) | (exists_{?r : rover} [ deliver_rock(?r, ?s) | analyze_liquid(?r, ?s) ]);
 
         tank_empty'(?r) =
             if (exists_{?s : sample} [ collect_liquid(?r, ?s) ]) then false
@@ -128,28 +128,28 @@ domain rover_inspection_mdp {
             else saved_data(?r, ?s);
 
         data_sent'(?s) =
-            data_sent(?s) | exists_{?r : rover} [ transmit_data(?r, ?s) ^ tx_ok(?r) ];
+            data_sent(?s) | (exists_{?r : rover} [ transmit_data(?r, ?s) ^ tx_ok(?r) ]);
     };
 
     reward =
-        - sum_{?r : rover, ?f : waypoint, ?t : waypoint} [ if (move(?r, ?f, ?t)) then MOVE_COST(?f, ?t) else 0.0 ]
-        - sum_{?r : rover, ?s : sample} [
+        - (sum_{?r : rover, ?f : waypoint, ?t : waypoint} [ if (move(?r, ?f, ?t)) then MOVE_COST(?f, ?t) else 0.0 ])
+        - (sum_{?r : rover, ?s : sample} [
               (if (scan_sample(?r, ?s)) then SCAN_COST else 0.0)
             + (if (collect_rock(?r, ?s)) then COLLECT_COST else 0.0)
             + (if (collect_liquid(?r, ?s)) then COLLECT_COST else 0.0)
             + (if (analyze_liquid(?r, ?s)) then ANALYZE_COST else 0.0)
             + (if (deliver_rock(?r, ?s)) then DELIVER_COST else 0.0)
             + (if (transmit_data(?r, ?s)) then TX_COST else 0.0)
-          ]
-        - PENDING_PENALTY * sum_{?s : sample} [
+          ])
+        - (PENDING_PENALTY * (sum_{?s : sample} [
               (if (IS_ROCK(?s) ^ ~analyzed(?s)) then 1.0 else 0.0)
             + (if (IS_LIQUID(?s) ^ ~data_sent(?s)) then 1.0 else 0.0)
-          ]
-        - BASE_PENALTY * sum_{?r : rover} [
+          ]))
+        - (BASE_PENALTY * (sum_{?r : rover} [
               if ((forall_{?s : sample} [ (IS_ROCK(?s) => analyzed(?s)) ^ (IS_LIQUID(?s) => data_sent(?s)) ])
-                  ^ ~exists_{?w : waypoint} [ at(?r, ?w) ^ IS_BASE(?w) ])
+                  ^ ~(exists_{?w : waypoint} [ at(?r, ?w) ^ IS_BASE(?w) ]))
               then 1.0 else 0.0
-          ];
+          ]));
 
     action-preconditions {
 
@@ -159,24 +159,24 @@ domain rover_inspection_mdp {
 
         forall_{?r : rover, ?s : sample} [
             scan_sample(?r, ?s) =>
-                (~scanned(?s) ^ ~analyzed(?s) ^ exists_{?w : waypoint} [ at(?r, ?w) ^ sample_at(?s, ?w) ])
+                (~scanned(?s) ^ ~analyzed(?s) ^ (exists_{?w : waypoint} [ at(?r, ?w) ^ sample_at(?s, ?w) ]))
         ];
 
         forall_{?r : rover, ?s : sample} [
             collect_rock(?r, ?s) =>
                 (scanned(?s) ^ IS_ROCK(?s) ^ bay_free(?r)
-                 ^ exists_{?w : waypoint} [ at(?r, ?w) ^ sample_at(?s, ?w) ])
+                 ^ (exists_{?w : waypoint} [ at(?r, ?w) ^ sample_at(?s, ?w) ]))
         ];
 
         forall_{?r : rover, ?s : sample} [
             deliver_rock(?r, ?s) =>
-                (carrying_rock(?r, ?s) ^ exists_{?w : waypoint} [ at(?r, ?w) ^ IS_BASE(?w) ])
+                (carrying_rock(?r, ?s) ^ (exists_{?w : waypoint} [ at(?r, ?w) ^ IS_BASE(?w) ]))
         ];
 
         forall_{?r : rover, ?s : sample} [
             collect_liquid(?r, ?s) =>
                 (scanned(?s) ^ IS_LIQUID(?s) ^ tank_empty(?r)
-                 ^ exists_{?w : waypoint} [ at(?r, ?w) ^ sample_at(?s, ?w) ])
+                 ^ (exists_{?w : waypoint} [ at(?r, ?w) ^ sample_at(?s, ?w) ]))
         ];
 
         forall_{?r : rover, ?s : sample} [
@@ -185,20 +185,20 @@ domain rover_inspection_mdp {
 
         forall_{?r : rover, ?s : sample} [
             transmit_data(?r, ?s) =>
-                (saved_data(?r, ?s) ^ exists_{?w : waypoint} [ at(?r, ?w) ^ RADIO_COVERAGE(?w) ])
+                (saved_data(?r, ?s) ^ (exists_{?w : waypoint} [ at(?r, ?w) ^ RADIO_COVERAGE(?w) ]))
         ];
 
         // Multi-rover concurrency constraint 1: at most one action per rover per step
         forall_{?r : rover} [
-            (sum_{?f : waypoint, ?t : waypoint} [ if (move(?r, ?f, ?t)) then 1 else 0 ]
-             + sum_{?s : sample} [
+            ((sum_{?f : waypoint, ?t : waypoint} [ if (move(?r, ?f, ?t)) then 1 else 0 ])
+             + (sum_{?s : sample} [
                    (if (scan_sample(?r, ?s)) then 1 else 0)
                  + (if (collect_rock(?r, ?s)) then 1 else 0)
                  + (if (deliver_rock(?r, ?s)) then 1 else 0)
                  + (if (collect_liquid(?r, ?s)) then 1 else 0)
                  + (if (analyze_liquid(?r, ?s)) then 1 else 0)
                  + (if (transmit_data(?r, ?s)) then 1 else 0)
-               ]) <= 1
+               ])) <= 1
         ];
 
         // Multi-rover concurrency constraint 2: at most one rover collects a given sample per step

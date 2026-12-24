@@ -1,0 +1,16 @@
+problem,config,optimal_alg,status,plan_cost,plan_length,expanded,evaluated,init_h,search_time_s,total_time_s,wall_time_s
+p01,astar_blind,True,solved,64.0,24.0,2142.0,2154.0,1.0,0.012772,0.017024,1.341
+p01,astar_hmax,True,solved,64.0,23.0,1948.0,2073.0,22.0,0.018337,0.022063,0.681
+p01,astar_lmcut,True,solved,64.0,23.0,402.0,696.0,52.0,0.021297,0.02503,0.759
+p01,gbfs_add,False,solved,104.0,35.0,45.0,79.0,86.0,0.00258,0.006228,0.566
+p01,gbfs_ff,False,solved,70.0,24.0,29.0,58.0,53.0,0.001842,0.005664,0.34
+p02,astar_blind,True,solved,105.0,37.0,60416.0,60455.0,1.0,0.283653,0.287813,1.23
+p02,astar_hmax,True,solved,105.0,37.0,58686.0,59765.0,22.0,0.483496,0.487213,1.287
+p02,astar_lmcut,True,solved,105.0,37.0,16037.0,25684.0,81.0,1.306239,1.310076,2.655
+p02,gbfs_add,False,solved,187.0,60.0,116.0,187.0,156.0,0.003994,0.007993,0.446
+p02,gbfs_ff,False,solved,146.0,50.0,63.0,126.0,84.0,0.002971,0.006982,0.46
+p03,astar_blind,True,timeout,,,,,,,60.0,60.0
+p03,astar_hmax,True,timeout,,,,,,,59.932,59.932
+p03,astar_lmcut,True,timeout,,,,,,,59.902,59.902
+p03,gbfs_add,False,solved,243.0,80.0,206.0,769.0,202.0,0.010999,0.014,0.237
+p03,gbfs_ff,False,solved,170.0,57.0,82.0,445.0,136.0,0.007987,0.011966,0.22
