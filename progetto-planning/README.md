@@ -16,7 +16,9 @@ progetto-planning/
 │   ├── domain.pddl
 │   ├── p01.pddl
 │   ├── p02.pddl
-│   └── p03.pddl
+│   ├── p03.pddl
+│   ├── p04.pddl
+│   └── p05.pddl
 ├── numeric/
 │   ├── domain_numeric.pddl
 │   ├── p01_numeric.pddl
@@ -46,15 +48,18 @@ progetto-planning/
 
 ---
 
-## Progressione delle istanze (`p01`, `p02`, `p03`)
+## Progressione delle istanze (`p01`–`p05`)
 
-Tutte e tre le istanze condividono **esattamente** la stessa mappa, i costi degli archi, le zone d'ombra radio e le posizioni dei campioni tra Classical, Numeric e RDDL.
+Le istanze **`p01`, `p02`, `p03`** condividono **esattamente** la stessa mappa, i costi degli archi, le zone d'ombra radio e le posizioni dei campioni tra Classical, Numeric e RDDL.  
+Per il modello principale **Classical PDDL**, le istanze **`p04` (20 campioni)** e **`p05` (30 campioni)** mantengono fissa la topologia a 12 waypoint e 2 rover di `p03` aumentando **sistematicamente** il numero di campioni (`9 → 20 → 30`), così da valutare la scalabilità delle euristiche al crescere degli oggetti.
 
 | Istanza | Rover | Waypoint | Archi | Campioni (attivi + pre-analizzati) | Zone d'ombra radio | Stazioni di ricarica (Numeric) |
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`p01`** (Facile) | 1 | 6 | 7 | 5 (4 + `s4`) | `{w4, w5}` | `{base, w2}` |
 | **`p02`** (Media) | 1 | 10 | 14 | 7 (6 + `s7`) | `{w4, w5, w7, w8, w9}` | `{base, w3, w6}` |
 | **`p03`** (Difficile) | 2 | 12 | 18 | 9 (8 + `s9`) | `{w4, w5, w8, w9, w10, w11}` | `{base, w3, w6, w7}` |
+| **`p04`** (Large — solo Classical) | 2 | 12 | 18 | **20** (18 + 2) | `{w4, w5, w8, w9, w10, w11}` | — |
+| **`p05`** (XL — solo Classical) | 2 | 12 | 18 | **30** (27 + 3) | `{w4, w5, w8, w9, w10, w11}` | — |
 
 In **`p03_numeric.pddl`** i due rover sono **eterogenei**:
 - `r1` (scout leggero): `energy = 22`, `rock_capacity = 1`, `tank_capacity = 2`

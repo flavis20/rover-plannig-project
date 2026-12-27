@@ -351,6 +351,16 @@ def main() -> None:
         classical[pid], numeric[pid], rddl[pid] = c, n, r
         print(f"  [OK] {pid}: {len(c['rovers'])} rover(s), {len(c['waypoints'])} wp, {len(c['edges'])//2} edges, {len(r['samples'])} samples")
 
+    for pid in ("p04", "p05"):
+        c_extra = parse_pddl_problem(ROOT / "classical" / f"{pid}.pddl", numeric=False)
+        assert c_extra["waypoints"] == classical["p03"]["waypoints"], f"{pid}: expected same 12-wp map as p03"
+        assert c_extra["edges"] == classical["p03"]["edges"], f"{pid}: expected same edges as p03"
+        assert c_extra["rovers"] == classical["p03"]["rovers"], f"{pid}: expected same 2 rovers as p03"
+        classical[pid] = c_extra
+        total_s = len(c_extra["rocks"] | c_extra["liquids"])
+        active_s = len(c_extra["goal_analyzed"] | c_extra["goal_sent"])
+        print(f"  [OK] {pid} (classical scalability): {len(c_extra['rovers'])} rover(s), {len(c_extra['waypoints'])} wp, {total_s} samples ({active_s} active + {len(c_extra['pre_analyzed'])} pre-analyzed)")
+
     print("\n=== 3. Forward-simulating witness plans (Classical & Numeric) ===")
     witness_p01_c = [
         ("move", "r1", "base", "w1"),
@@ -624,6 +634,77 @@ def main() -> None:
         nc, nl = simulate_plan(numeric[pid], wn, numeric=True)
         print(f"  [OK] {pid} Classical witness valid: cost={cc}, length={cl}")
         print(f"  [OK] {pid} Numeric   witness valid: cost={nc}, length={nl}")
+
+    def shortest_path(adj: dict[str, set[str]], edges: dict[tuple[str, str], int], src: str, dst: str) -> list[str]:
+        import heapq
+        dist = {src: 0}
+        prev: dict[str, str] = {}
+        pq = [(0, src)]
+        while pq:
+            d, u = heapq.heappop(pq)
+            if u == dst:
+                break
+            if d > dist.get(u, 10**9):
+                continue
+            for v in sorted(adj[u]):
+                nd = d + edges[(u, v)]
+                if nd < dist.get(v, 10**9):
+                    dist[v] = nd
+                    prev[v] = u
+                    heapq.heappush(pq, (nd, v))
+        path = []
+        cur = dst
+        while cur != src:
+            path.append(cur)
+            cur = prev[cur]
+        path.reverse()
+        return path
+
+    def build_auto_witness(prob: dict) -> list[tuple]:
+        nw = {"w1", "w2", "w3", "w4", "w5"}
+        pos = dict(prob["at_init"])
+        plan: list[tuple] = []
+
+        def drive(r: str, dst: str) -> None:
+            for nxt in shortest_path(prob["adj"], prob["edges"], pos[r], dst):
+                plan.append(("move", r, pos[r], nxt))
+                pos[r] = nxt
+
+        for s in sorted(prob["goal_analyzed"]):
+            w = prob["sample_at"][s]
+            r = "r1" if (w in nw or len(prob["rovers"]) == 1) else "r2"
+            drive(r, w)
+            plan.append(("scan_sample", r, s, w))
+            plan.append(("collect_rock", r, s, w))
+            drive(r, "base")
+            plan.append(("deliver_rock", r, s))
+
+        for s in sorted(prob["goal_sent"]):
+            w = prob["sample_at"][s]
+            r = "r1" if (w in nw or len(prob["rovers"]) == 1) else "r2"
+            drive(r, w)
+            plan.append(("scan_sample", r, s, w))
+            plan.append(("collect_liquid", r, s, w))
+            plan.append(("analyze_liquid", r, s))
+            best_rad = min(
+                prob["radio_cov"],
+                key=lambda rw: sum(
+                    prob["edges"][(a, b)]
+                    for a, b in zip([pos[r]] + shortest_path(prob["adj"], prob["edges"], pos[r], rw),
+                                    shortest_path(prob["adj"], prob["edges"], pos[r], rw))
+                ),
+            )
+            drive(r, best_rad)
+            plan.append(("transmit_data", r, s, best_rad))
+
+        for r, gw in prob["goal_at"].items():
+            drive(r, gw)
+        return plan
+
+    for pid in ("p04", "p05"):
+        w_auto = build_auto_witness(classical[pid])
+        cc, cl = simulate_plan(classical[pid], w_auto, numeric=False)
+        print(f"  [OK] {pid} Classical witness valid: cost={cc}, length={cl}")
 
     print("\n=== 4. Validating Google Colab notebook ===")
     import ast
